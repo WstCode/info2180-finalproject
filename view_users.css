@@ -1,0 +1,128 @@
+/* General styling */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f3f4f6;
+    color: #1f2937;
+}
+
+/* Header */
+header {
+    background-color: #1f2937;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+/* Main content */
+main {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 30px;
+}
+
+/* Page heading */
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+/* Add User button */
+.add-user-button {
+    background-color: #4f46e5;
+    color: white;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.add-user-button:hover {
+    background-color: #4338ca;
+}
+
+/* Logout button */
+#logout-form button {
+    background-color: transparent;
+    color: white;
+    border: 1px solid #9ca3af;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#logout-form button:hover {
+    background-color: #374151;
+}
+
+/* Table container */
+.table-container {
+    background-color: white;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    overflow-x: auto;
+}
+
+/* Users table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+th,
+td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    background-color: #f3f4f6;
+    font-weight: bold;
+}
+
+tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+tbody td:first-child {
+    font-weight: bold;
+}
+
+/* Response message */
+#message {
+    color: #dc2626;
+    font-size: 14px;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+    main {
+        padding: 0 15px;
+    }
+
+    table {
+        white-space: nowrap;
+    }
+}
