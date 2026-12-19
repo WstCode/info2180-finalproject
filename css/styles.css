@@ -1,0 +1,217 @@
+
+/* GENERAL PAGE STYLING */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    color: #374151;
+}
+
+
+/* TOP NAVIGATION */
+
+.topbar {
+    background: #1f2937;
+    color: white;
+    padding: 18px 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.topbar h1 {
+    font-size: 21px;
+    margin: 0;
+}
+
+.logout-link {
+    color: white;
+    text-decoration: none;
+}
+
+
+/* MAIN CONTAINER */
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+
+/* CONTACT DETAILS */
+
+.contact-card {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    border: 1px solid #e5e7eb;
+}
+
+.contact-card h2 {
+    color: #1f2937;
+    margin-top: 0;
+    margin-bottom: 22px;
+}
+
+.contact-card p {
+    margin: 12px 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* NOTES SECTION */
+
+.notes-section {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 25px;
+}
+
+.notes-header {
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.notes-header h2 {
+    font-size: 22px;
+    margin: 0 0 8px;
+    color: #1f2937;
+}
+
+.notes-header p {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+
+/* INDIVIDUAL NOTES */
+
+.note-card {
+    padding: 18px 8px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.note-card h4 {
+    font-size: 15px;
+    color: #374151;
+    margin: 0 0 10px;
+}
+
+.note-card p {
+    color: #4b5563;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.note-card small {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+
+/* ADD NOTE FORM */
+
+.add-note {
+    background: #f9fafb;
+    padding: 20px;
+    margin-top: 25px;
+    border-radius: 6px;
+}
+
+.add-note h3 {
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.add-note label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.add-note textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.add-note textarea:focus {
+    outline: none;
+    border-color: #5145cd;
+    box-shadow: 0 0 0 2px rgba(81, 69, 205, 0.12);
+}
+
+
+/* ADD NOTE BUTTON */
+
+.add-note button {
+    background: #5145cd;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 5px;
+    margin-top: 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add-note button:hover {
+    background: #4035b5;
+}
+
+.add-note button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* FEEDBACK MESSAGE */
+
+#note-message {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #374151;
+}
+
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .container {
+        margin-top: 20px;
+        padding: 0 12px;
+    }
+
+    .contact-card,
+    .notes-section {
+        padding: 18px;
+    }
+
+    .add-note {
+        padding: 15px;
+    }
+
+}
