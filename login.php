@@ -46,6 +46,6 @@
     <footer>
         <p>Copyright &copy; 2026 Dolphin CRM</p>
     </footer>
-
+    <script src="login.js"></script>
 </body>
 </html>

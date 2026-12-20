@@ -30,7 +30,7 @@ $csrfToken = csrfToken();
         <h2>Dolphin CRM</h2>
     </div>
     <nav class="header-nav" aria-label="Primary">
-        <a href="../index.php">Home</a>
+        <a href="../dashboard.php">Home</a>
         <a href="new_contact.php">New Contact</a>
         <a href="../logout.php">Logout</a>
     </nav>
@@ -39,7 +39,7 @@ $csrfToken = csrfToken();
 <main class="page-wrapper" id="main-content">
 
     <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="../index.php">Contacts</a>
+        <a href="../dashboard.php">Contacts</a>
         <span class="breadcrumb-divider" aria-hidden="true">/</span>
         <span class="current-page" aria-current="page">Contact Details</span>
     </nav>

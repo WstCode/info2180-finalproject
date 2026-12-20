@@ -1,3 +1,4 @@
+
 const form = document.getElementById("login-form");
 const message = document.getElementById("message");
 
@@ -21,6 +22,8 @@ form.addEventListener("submit", async function (event) {
 
         if (response.ok && result.success) {
             message.classList.add("success");
+
+            window.location.href = "dashboard.php";
         }
 
     } catch (error) {

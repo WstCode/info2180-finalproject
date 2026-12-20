@@ -1,3 +1,4 @@
+
 -- Dolphin CRM  |  INFO2180 Final Project  |  schema.sql
 -- Creates the dolphin_crm database, the Users / Contacts / Notes tables
 -- and the required administrator account.
@@ -89,3 +90,41 @@ CREATE TABLE IF NOT EXISTS Notes (
     CONSTRAINT fk_notes_created_by FOREIGN KEY (created_by) REFERENCES Users (id) 
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+=======
+
+CREATE DATABASE IF NOT EXISTS dolphin_crm;
+
+USE dolphin_crm;
+
+-- USERS TABLE
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    firstname VARCHAR(100) NOT NULL,
+    lastname VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    role VARCHAR(20) NOT NULL DEFAULT 'Member',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CONTACTS TABLE
+CREATE TABLE IF NOT EXISTS contacts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(20),
+    firstname VARCHAR(100) NOT NULL,
+    lastname VARCHAR(100) NOT NULL,
+    email VARCHAR(150),
+    telephone VARCHAR(30),
+    company VARCHAR(150),
+    type VARCHAR(30) NOT NULL DEFAULT 'Sales Lead',
+    assigned_to INT,
+    created_by INT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (assigned_to) REFERENCES users(id),
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+
+
