@@ -27,7 +27,7 @@ body {
 }
 
 .brand-icon {
-    background-color: #287a52;
+    background-color: #4f46e5;
     color: white;
     width: 38px;
     height: 38px;
@@ -73,7 +73,7 @@ body {
 }
 
 .eyebrow {
-    color: #287a52;
+    color: #4f46e5;
     font-size: 12px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -89,7 +89,7 @@ body {
 }
 
 .add-contact-button {
-    background-color: #287a52;
+    background-color:  #4f46e5;;
     color: white;
     padding: 13px 20px;
     border-radius: 6px;
@@ -98,7 +98,7 @@ body {
 }
 
 .add-contact-button:hover {
-    background-color: #1e603f;
+    background-color: #4338ca;
 }
 
 .filter-section {
@@ -127,9 +127,9 @@ body {
 
 .filter-button:hover,
 .filter-button.active {
-    background-color: #287a52;
+    background-color: #4f46e5;
     color: white;
-    border-color: #287a52;
+    border-color: #4f46e5;
 }
 
 .contacts-card {
@@ -172,7 +172,7 @@ td {
 }
 
 td a {
-    color: #287a52;
+    color: #4f46e5;
     text-decoration: none;
     font-weight: bold;
 }
@@ -214,4 +214,29 @@ td a:hover {
         padding: 10px;
     }
 
+}
+.header-nav form {
+    display: inline;
+    margin: 0;
+    padding: 0;
+}
+
+.header-nav .logout-button {
+    background: transparent;
+    color: #6b7280;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.header-nav .logout-button:hover {
+    background: transparent;
+    color: #4f46e5;
+    text-decoration: none;
 }
