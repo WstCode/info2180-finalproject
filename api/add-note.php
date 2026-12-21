@@ -1,45 +1,61 @@
 
 <?php
 
+// Load session, database connection and CSRF setup
 require_once __DIR__ . '/../config/bootstrap.php';
 
+// Return JSON responses
 header('Content-Type: application/json');
+
+// Check whether the user is logged in
+if (!isset($_SESSION['user_id'])) {
+
+    http_response_code(401);
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Please log in first.'
+    ]);
+
+    exit;
+}
+
+// Only allow POST requests
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+    http_response_code(405);
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Invalid request method.'
+    ]);
+
+    exit;
+}
 
 try {
 
-    // Only accept POST requests
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-
-        http_response_code(405);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Method not allowed.'
-        ]);
-
-        exit;
-    }
-
-    // Read JSON data from JavaScript
-    $data = json_decode(
+    // Read the JSON data sent by JavaScript
+    $input = json_decode(
         file_get_contents('php://input'),
         true
     );
 
-    if (!is_array($data)) {
+    // Validate the JSON input
+    if (!is_array($input)) {
 
         http_response_code(400);
 
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid request.'
+            'message' => 'Invalid request data.'
         ]);
 
         exit;
     }
 
-    // Validate security token
-    $token = $data['csrf_token'] ?? '';
+    // Validate the CSRF token
+    $token = $input['csrf_token'] ?? '';
 
     if (
         !is_string($token) ||
@@ -50,40 +66,48 @@ try {
 
         echo json_encode([
             'success' => false,
-            'message' => 'Security verification failed.'
+            'message' => 'Invalid security token. Please refresh the page.'
         ]);
 
         exit;
     }
 
-    // Retrieve submitted data
+    // Get and validate the contact ID
     $contactId = filter_var(
-        $data['contact_id'] ?? null,
+        $input['contact_id'] ?? null,
         FILTER_VALIDATE_INT
     );
 
-    $comment = $data['comment'] ?? '';
-
-    if (!is_string($comment)) {
-        $comment = '';
-    }
-
-    $comment = trim($comment);
-
-    // Validate contact ID
     if (!$contactId || $contactId < 1) {
 
         http_response_code(400);
 
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid contact.'
+            'message' => 'Invalid contact ID.'
         ]);
 
         exit;
     }
 
-    // Validate comment
+    // Get and validate the note comment
+    $comment = $input['comment'] ?? '';
+
+    if (!is_string($comment)) {
+
+        http_response_code(400);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Invalid note.'
+        ]);
+
+        exit;
+    }
+
+    $comment = trim($comment);
+
+    // Prevent empty notes
     if ($comment === '') {
 
         http_response_code(400);
@@ -96,22 +120,42 @@ try {
         exit;
     }
 
-    if (strlen($comment) > 5000) {
+    // Limit notes to 5000 characters
+    $commentLength = function_exists('mb_strlen')
+        ? mb_strlen($comment, 'UTF-8')
+        : strlen($comment);
+
+    if ($commentLength > 5000) {
 
         http_response_code(400);
 
         echo json_encode([
             'success' => false,
-            'message' => 'Note cannot exceed 5000 bytes.'
+            'message' => 'Note must not exceed 5000 characters.'
         ]);
 
         exit;
     }
 
-    // Get authenticated user
-    $userId = $_SESSION['user_id'];
+    // Get the logged-in user's ID
+    $userId = filter_var(
+        $_SESSION['user_id'],
+        FILTER_VALIDATE_INT
+    );
 
-    // Check that contact exists
+    if (!$userId || $userId < 1) {
+
+        http_response_code(401);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Invalid user session.'
+        ]);
+
+        exit;
+    }
+
+    // Confirm that the contact exists
     $check = $pdo->prepare(
         "SELECT id FROM contacts WHERE id = ?"
     );
@@ -130,37 +174,39 @@ try {
         exit;
     }
 
-    // Start transaction
+    // Start database transaction
     $pdo->beginTransaction();
 
-    // Save note
-    $insert = $pdo->prepare("
-        INSERT INTO notes
-        (contact_id, comment, created_by, created_at)
-
+    // Insert the new note
+    $sql = "
+        INSERT INTO notes (
+            contact_id,
+            comment,
+            created_by,
+            created_at
+        )
         VALUES (?, ?, ?, NOW())
-    ");
+    ";
 
-    $insert->execute([
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
         $contactId,
         $comment,
         $userId
     ]);
 
+    // Get the ID of the newly inserted note
     $noteId = $pdo->lastInsertId();
 
-    // Update contact timestamp
-    $update = $pdo->prepare("
-        UPDATE contacts
-
-        SET updated_at = NOW()
-
-        WHERE id = ?
-    ");
+    // Update the contact's last modified timestamp
+    $update = $pdo->prepare(
+        "UPDATE contacts SET updated_at = NOW() WHERE id = ?"
+    );
 
     $update->execute([$contactId]);
 
-    // Retrieve saved note with author details
+    // Retrieve the saved note with the author's name
     $getNote = $pdo->prepare("
         SELECT
             notes.id,
@@ -168,47 +214,44 @@ try {
             notes.created_at,
             users.firstname,
             users.lastname
-
         FROM notes
-
         INNER JOIN users
             ON notes.created_by = users.id
-
         WHERE notes.id = ?
     ");
 
     $getNote->execute([$noteId]);
 
+    $note = $getNote->fetch();
 
-     $newNote = $getNote->fetch();
+    // Retrieve the updated contact timestamp
+    $getUpdatedAt = $pdo->prepare(
+        "SELECT updated_at FROM contacts WHERE id = ?"
+    );
 
-// Retrieve the updated contact timestamp
-$getTimestamp = $pdo->prepare("
-    SELECT updated_at
-    FROM contacts
-    WHERE id = ?
-");
+    $getUpdatedAt->execute([$contactId]);
 
-$getTimestamp->execute([$contactId]);
+    $updatedAt = $getUpdatedAt->fetchColumn();
 
-$updatedAt = $getTimestamp->fetchColumn();
+    // Save the database changes
+    $pdo->commit();
 
-$pdo->commit();
-
-    // Return successful response
-    echo  json_encode([
-    'success' => true,
-    'message' => 'Note added successfully!',
-    'note' => $newNote,
-    'updated_at' => $updatedAt
-]);
+    // Return success response
+    echo json_encode([
+        'success' => true,
+        'message' => 'Note added successfully.',
+        'note' => $note,
+        'updated_at' => $updatedAt
+    ]);
 
 } catch (Throwable $e) {
 
+    // Undo database changes if an error occurs
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
+    // Log the actual error
     error_log($e->getMessage());
 
     http_response_code(500);
@@ -217,4 +260,5 @@ $pdo->commit();
         'success' => false,
         'message' => 'Unable to save note. Please try again.'
     ]);
+
 }

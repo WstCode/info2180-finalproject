@@ -3,54 +3,83 @@
 
 require_once __DIR__ . '/config/bootstrap.php';
 
-// Get the contact ID from the URL
-$contactId = filter_input(
-    INPUT_GET,
-    'id',
-    FILTER_VALIDATE_INT
-);
+// Make sure the user is logged in
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
 
-if (!$contactId || $contactId < 1) {
+// Validate the contact ID from the URL
+$contactId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+if (!$contactId || $contactId <= 0) {
     http_response_code(400);
     exit('Invalid contact ID.');
 }
 
-// Retrieve contact information
-$stmt = $pdo->prepare("
-    SELECT
-        contacts.*,
-        creator.firstname AS creator_firstname,
-        creator.lastname AS creator_lastname,
-        assigned.firstname AS assigned_firstname,
-        assigned.lastname AS assigned_lastname
+// Retrieve contact details
+try {
 
-    FROM contacts
+    $sql = "
+        SELECT
+            c.id,
+            c.firstname,
+            c.lastname,
+            c.email,
+            c.company,
+            c.telephone,
+            c.type,
+            c.created_at,
+            c.updated_at,
+            creator.firstname AS creator_firstname,
+            creator.lastname AS creator_lastname,
+            assigned.firstname AS assigned_firstname,
+            assigned.lastname AS assigned_lastname
+        FROM contacts c
+        LEFT JOIN users creator
+            ON c.created_by = creator.id
+        LEFT JOIN users assigned
+            ON c.assigned_to = assigned.id
+        WHERE c.id = :contact_id
+    ";
 
-    INNER JOIN users AS creator
-        ON contacts.created_by = creator.id
+    $stmt = $pdo->prepare($sql);
 
-    LEFT JOIN users AS assigned
-        ON contacts.assigned_to = assigned.id
+    $stmt->execute([
+        ':contact_id' => $contactId
+    ]);
 
-    WHERE contacts.id = ?
-");
+    $contact = $stmt->fetch();
 
-$stmt->execute([$contactId]);
+    // Check whether the contact exists
+    if (!$contact) {
+        http_response_code(404);
+        exit('Contact not found.');
+    }
 
-$contact = $stmt->fetch();
+} catch (PDOException $e) {
 
-if (!$contact) {
-    http_response_code(404);
-    exit('Contact not found.');
+    error_log($e->getMessage());
+
+    http_response_code(500);
+    exit('Unable to retrieve contact details.');
+
 }
 
+// Prepare safe output
 function escape($value) {
-    return htmlspecialchars(
-        (string)($value ?? ''),
-        ENT_QUOTES,
-        'UTF-8'
-    );
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
+
+$creatorName = trim(
+    ($contact['creator_firstname'] ?? '') . ' ' .
+    ($contact['creator_lastname'] ?? '')
+);
+
+$assignedName = trim(
+    ($contact['assigned_firstname'] ?? '') . ' ' .
+    ($contact['assigned_lastname'] ?? '')
+);
 
 ?>
 
@@ -61,166 +90,161 @@ function escape($value) {
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Contact Details | Dolphin CRM</title>
 
     <link rel="stylesheet" href="css/styles.css">
 
+    <script src="js/notes.js" defer></script>
+
 </head>
 
 <body>
 
-<header class="topbar">
-    <h1>Dolphin CRM</h1>
+    <!-- Header -->
+    <header class="topbar">
 
-    <a href="logout.php" class="logout-link">Logout</a>
-</header>
+        <div class="container">
 
-<main class="container">
+            <h1>Dolphin CRM</h1>
 
-    <!-- Contact Information -->
+            <nav>
+                <a href="dashboard.php">Dashboard</a>
+                <a href="logout.php">Logout</a>
+            </nav>
 
-    <section class="contact-card">
+        </div>
 
-        <h2>
-            <?= escape($contact['title']) ?>
-            <?= escape($contact['firstname']) ?>
-            <?= escape($contact['lastname']) ?>
-        </h2>
-
-        <p>
-            <strong>Email:</strong>
-            <?= escape($contact['email']) ?>
-        </p>
-
-        <p>
-            <strong>Telephone:</strong>
-            <?= escape($contact['telephone']) ?>
-        </p>
-
-        <p>
-            <strong>Company:</strong>
-            <?= escape($contact['company']) ?>
-        </p>
-
-        <p>
-            <strong>Contact Type:</strong>
-            <?= escape($contact['type']) ?>
-        </p>
-
-        <p>
-            <strong>Created By:</strong>
-            <?= escape($contact['creator_firstname']) ?>
-            <?= escape($contact['creator_lastname']) ?>
-        </p>
-
-        <p>
-            <strong>Assigned To:</strong>
-
-            <?= escape(
-                trim(
-                    ($contact['assigned_firstname'] ?? '') . ' ' .
-                    ($contact['assigned_lastname'] ?? '')
-                ) ?: 'Unassigned'
-            ) ?>
-
-        </p>
-
-        <p>
-            <strong>Date Created:</strong>
-            <?= escape($contact['created_at']) ?>
-        </p>
-
-        <p>
-            <strong>Last Updated:</strong>
-            <span id="contact-updated">
-                <?= escape($contact['updated_at']) ?>
-            </span>
-        </p>
-
-    </section>
+    </header>
 
 
-    <!-- NOTES SECTION -->
+    <main class="container">
 
-    <section class="notes-section">
+        <!-- Contact Information -->
+        <section class="contact-details">
 
-        <div class="notes-header">
+            <h2>
+                <?php
+                echo escape(
+                    $contact['firstname'] . ' ' . $contact['lastname']
+                );
+                ?>
+            </h2>
 
-            <div>
-                <h2>Notes</h2>
+            <p>
+                <strong>Email:</strong>
+                <?php echo escape($contact['email']); ?>
+            </p>
 
-                <p>
-                    Record and review interactions with this contact.
-                </p>
+            <p>
+                <strong>Company:</strong>
+                <?php echo escape($contact['company']); ?>
+            </p>
+
+            <p>
+                <strong>Telephone:</strong>
+                <?php echo escape($contact['telephone']); ?>
+            </p>
+
+            <p>
+                <strong>Contact Type:</strong>
+                <?php echo escape($contact['type']); ?>
+            </p>
+
+            <p>
+                <strong>Created By:</strong>
+                <?php echo escape($creatorName ?: 'Not available'); ?>
+            </p>
+
+            <p>
+                <strong>Assigned To:</strong>
+                <?php echo escape($assignedName ?: 'Unassigned'); ?>
+            </p>
+
+            <p>
+                <strong>Date Created:</strong>
+                <?php echo escape($contact['created_at']); ?>
+            </p>
+
+            <p>
+                <strong>Last Updated:</strong>
+
+                <span id="contact-updated">
+                    <?php echo escape($contact['updated_at']); ?>
+                </span>
+
+            </p>
+
+        </section>
+
+
+        <!-- Notes Section -->
+        <section class="notes-section">
+
+            <h2>Notes</h2>
+
+            <!-- Existing notes will be loaded using AJAX -->
+            <div id="notes-list">
+
+                Loading notes...
+
             </div>
 
-        </div>
 
-
-        <!-- Existing Notes -->
-
-        <div id="notes-list" aria-live="polite">
-            Loading notes...
-        </div>
-
-
-        <!-- Add New Note -->
-
-        <div class="add-note">
-
+            <!-- Add Note Form -->
             <h3>Add a Note</h3>
 
             <form id="note-form">
 
+                <!-- Contact ID -->
                 <input
                     type="hidden"
                     id="contact-id"
-                    value="<?= escape($contact['id']) ?>"
+                    value="<?php echo escape($contact['id']); ?>"
                 >
 
+                <!-- CSRF Token -->
                 <input
                     type="hidden"
                     id="csrf-token"
-                    value="<?= escape($_SESSION['csrf_token']) ?>"
+                    value="<?php echo escape($_SESSION['csrf_token']); ?>"
                 >
 
-                <label for="note-comment">
-                    Note
-                </label>
+                <!-- Note Comment -->
+                <div class="form-group">
 
-                <textarea
-                    id="note-comment"
-                    name="comment"
-                    placeholder="Enter details about the interaction..."
-                    maxlength="5000"
-                    required
-                ></textarea>
+                    <label for="note-comment">
+                        Enter Note
+                    </label>
 
-                <button
-                    type="submit"
-                    id="add-note-btn"
-                >
+                    <textarea
+                        id="note-comment"
+                        name="comment"
+                        rows="5"
+                        maxlength="5000"
+                        placeholder="Write your note here..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- Feedback Message -->
+                <p id="note-message" role="status" aria-live="polite"></p>
+
+
+                <!-- Submit Button -->
+                <button type="submit" id="add-note-btn">
                     Add Note
                 </button>
 
             </form>
 
-            <p
-                id="note-message"
-                role="status"
-                aria-live="polite"
-            ></p>
+        </section>
 
-        </div>
-
-    </section>
-
-</main>
-
-<script src="js/notes.js" defer></script>
+    </main>
 
 </body>
+
 </html>
