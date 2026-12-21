@@ -5,8 +5,22 @@ require_once __DIR__ . '/../config/bootstrap.php';
 
 header('Content-Type: application/json');
 
+// Check whether the user is logged in
+if (!isset($_SESSION['user_id'])) {
+
+    http_response_code(401);
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Please log in first.'
+    ]);
+
+    exit;
+}
+
 try {
 
+    // Validate the contact ID
     $contactId = filter_input(
         INPUT_GET,
         'contact_id',
@@ -14,6 +28,7 @@ try {
     );
 
     if (!$contactId || $contactId < 1) {
+
         http_response_code(400);
 
         echo json_encode([
@@ -24,7 +39,7 @@ try {
         exit;
     }
 
-    // Confirm contact exists
+    // Check whether the contact exists
     $check = $pdo->prepare(
         "SELECT id FROM contacts WHERE id = ?"
     );
@@ -32,6 +47,7 @@ try {
     $check->execute([$contactId]);
 
     if (!$check->fetch()) {
+
         http_response_code(404);
 
         echo json_encode([
@@ -42,7 +58,7 @@ try {
         exit;
     }
 
-    // Retrieve notes and the author's name
+    // Retrieve notes and their authors
     $sql = "
         SELECT
             notes.id,
@@ -50,14 +66,10 @@ try {
             notes.created_at,
             users.firstname,
             users.lastname
-
         FROM notes
-
         INNER JOIN users
             ON notes.created_by = users.id
-
         WHERE notes.contact_id = ?
-
         ORDER BY notes.created_at DESC, notes.id DESC
     ";
 
@@ -67,6 +79,7 @@ try {
 
     $notes = $stmt->fetchAll();
 
+    // Return notes as JSON
     echo json_encode([
         'success' => true,
         'notes' => $notes
@@ -82,4 +95,5 @@ try {
         'success' => false,
         'message' => 'Unable to retrieve notes.'
     ]);
+
 }
