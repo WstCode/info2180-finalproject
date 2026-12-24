@@ -26,15 +26,19 @@ body {
 }
 
 .brand-icon {
-    width: 32px;
-    height: 32px;
-    display: flex;
+    background: none !important;
+    background-color: transparent !important;
+    color: inherit;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: #4f46e5;
-    border-radius: 7px;
     font-weight: bold;
-    font-size: 18px;
+    font-size: 20px;
+    line-height: 1;
 }
 
 .header-brand h2 {
@@ -54,9 +58,42 @@ body {
     font-size: 14px;
 }
 
+.header-nav a.active,
 .header-nav a[aria-current="page"],
 .header-nav a:hover {
     color: #ffffff;
+}
+
+/* Logout form styling */
+.header-nav form {
+    display: inline;
+    margin: 0;
+    padding: 0;
+}
+
+.header-nav button.logout-link,
+.header-nav .logout-link {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #d1d5db !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.header-nav button.logout-link:hover,
+.header-nav .logout-link:hover {
+    background: transparent !important;
+    color: #ffffff !important;
 }
 
 .page-wrapper {
@@ -383,6 +420,7 @@ body {
         align-items: stretch;
     }
 }
+
 /* New Contact form layout */
 .required-note {
     font-size: 13px;
@@ -485,6 +523,7 @@ body {
         padding-left: 0;
     }
 }
+
 /* Visible keyboard focus */
 .header-nav a:focus-visible,
 button:focus-visible,

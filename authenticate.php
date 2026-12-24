@@ -46,8 +46,8 @@ try {
 
     // Find the user by email
     $stmt = $pdo->prepare(
-        "SELECT id, firstname, lastname, email, password, Role
-         FROM Users
+        "SELECT id, firstname, lastname, email, password, role
+         FROM users
          WHERE email = :email"
     );
 
@@ -65,7 +65,7 @@ try {
         $_SESSION["firstname"] = $user["firstname"];
         $_SESSION["lastname"] = $user["lastname"];
         $_SESSION["email"] = $user["email"];
-        $_SESSION["role"] = $user["Role"];
+        $_SESSION["role"] = $user["role"];
 
         echo json_encode([
             "success" => true,

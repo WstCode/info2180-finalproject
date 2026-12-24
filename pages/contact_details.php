@@ -1,3 +1,4 @@
+﻿
 <?php
 require_once __DIR__ . '/../session.php';
 require_once __DIR__ . '/../db_config.php';
@@ -18,7 +19,7 @@ $csrfToken = csrfToken();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Details | Dolphin CRM</title>
-    <link rel="stylesheet" href="../assets/css/contacts.css?v=20261218">
+    <link rel="stylesheet" href="../assets/css/contacts.css?v=20261223-2">
 </head>
 <body>
 
@@ -26,20 +27,29 @@ $csrfToken = csrfToken();
 
 <header class="crm-header">
     <div class="header-brand">
-        <span class="brand-icon" aria-hidden="true">D</span>
+        <span class="brand-icon" aria-hidden="true">&#x1F42C;</span>
         <h2>Dolphin CRM</h2>
     </div>
+
     <nav class="header-nav" aria-label="Primary">
-        <a href="../dashboard.php">Home</a>
+        <a href="../dashboard.php">Dashboard</a>
         <a href="new_contact.php">New Contact</a>
-        <a href="../logout.php">Logout</a>
+
+        <form id="logout-form" action="../logout.php" method="POST">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+            >
+            <button type="submit" class="logout-link">Logout</button>
+        </form>
     </nav>
 </header>
 
 <main class="page-wrapper" id="main-content">
 
     <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="../dashboard.php">Contacts</a>
+        <a href="../dashboard.php">Dashboard</a>
         <span class="breadcrumb-divider" aria-hidden="true">/</span>
         <span class="current-page" aria-current="page">Contact Details</span>
     </nav>
@@ -127,16 +137,80 @@ $csrfToken = csrfToken();
 
             <p id="details-message" role="status" aria-live="polite" aria-atomic="true"></p>
 
+            <div class="section-divider"></div>
+
+            <div class="section-heading details-section-heading">
+                <div class="section-number" aria-hidden="true">03</div>
+                <div>
+                    <h2>Notes</h2>
+                    <p>View and add notes for this contact.</p>
+                </div>
+            </div>
+
+            <section class="notes-section">
+                <p id="note-message" role="status" aria-live="polite"></p>
+
+                <form id="note-form" method="post">
+                    <input
+                        type="hidden"
+                        id="contact-id"
+                        name="contact_id"
+                        value="<?= htmlspecialchars((string)$id, ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                    <input
+                        type="hidden"
+                        id="csrf-token"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars((string)$csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                    <label for="note-comment">Add a note</label>
+                    <textarea id="note-comment" name="comment" rows="3" required></textarea>
+
+                    <button type="submit" id="add-note-btn" class="primary-button">
+                        Add Note
+                    </button>
+                </form>
+
+                <div id="notes-list"></div>
+            </section>
+
         </div>
     </div>
 
 </main>
 
 <script>
-    const contactId = <?php echo json_encode($id); ?>;
-    const csrfToken = <?php echo json_encode($csrfToken); ?>;
+    const contactId = <?= json_encode($id) ?>;
+    const csrfToken = <?= json_encode($csrfToken) ?>;
 </script>
 
 <script src="../assets/js/contact_details.js?v=20261218"></script>
+<script src="../js/notes.js"></script>
+
+<script>
+    document.getElementById('logout-form').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        try {
+            const response = await fetch(this.action, {
+                method: 'POST',
+                body: new FormData(this)
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                window.location.replace('../login.php');
+            } else {
+                alert('Logout failed.');
+            }
+        } catch (error) {
+            alert('Unable to complete logout.');
+        }
+    });
+</script>
+
 </body>
 </html>

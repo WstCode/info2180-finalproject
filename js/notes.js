@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener('DOMContentLoaded', function () {
 
     const noteForm = document.getElementById('note-form');
@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
 
             const response = await fetch(
-                'api/get-notes.php?contact_id=' +
+                '../api/get-notes.php?contact_id=' +
                 encodeURIComponent(contactId.value)
             );
 
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
 
             const response = await fetch(
-                'api/add-note.php',
+                '../api/add-note.php',
                 {
 
                     method: 'POST',

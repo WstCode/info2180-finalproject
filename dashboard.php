@@ -1,4 +1,4 @@
-
+﻿
 <?php
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/db_config.php';
@@ -16,21 +16,26 @@ $csrfToken = csrfToken();
 
     <title>Dashboard | Dolphin CRM</title>
 
-    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=20261223-2">
 </head>
 
 <body>
 
 <header class="crm-header">
     <div class="header-brand">
-        <span class="brand-icon">D</span>
+        <span class="brand-icon" aria-hidden="true">&#x1F42C;</span>
         <h2>Dolphin CRM</h2>
     </div>
 
     <nav class="header-nav">
         <a href="dashboard.php" class="active">Dashboard</a>
         <a href="pages/new_contact.php">New Contact</a>
-        <a href="logout.php">Logout</a>
+
+        <form id="logout-form" action="logout.php" method="POST">
+            <input type="hidden" name="csrf_token"
+                   value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+            <button type="submit" class="logout-link">Logout</button>
+        </form>
     </nav>
 </header>
 
@@ -104,6 +109,27 @@ $csrfToken = csrfToken();
 
 <script>
     const csrfToken = <?php echo json_encode($csrfToken); ?>;
+
+    document.getElementById('logout-form').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        try {
+            const response = await fetch(this.action, {
+                method: 'POST',
+                body: new FormData(this)
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                window.location.replace('login.php');
+            } else {
+                alert('Logout failed.');
+            }
+        } catch (error) {
+            alert('Unable to complete logout.');
+        }
+    });
 </script>
 
 <script src="assets/js/dashboard.js"></script>
