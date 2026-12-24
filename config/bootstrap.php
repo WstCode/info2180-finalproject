@@ -1,16 +1,20 @@
 
 <?php
 
-// Start the session if one has not already been started
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Connect to the database
 require_once __DIR__ . '/database.php';
 
-// Generate a CSRF token if one does not already exist
+// Ensure the user is logged in
+if (!isset($_SESSION['user_id'])) {
+    http_response_code(401);
+
+    exit('Please log in first.');
+}
+
+// Create CSRF token
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
-

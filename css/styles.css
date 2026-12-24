@@ -16,7 +16,7 @@ body {
 /* TOP NAVIGATION */
 
 .topbar {
-    background: #1f2937;
+    background: #4f46e5;
     color: white;
     padding: 18px 35px;
     display: flex;
@@ -27,11 +27,42 @@ body {
 .topbar h1 {
     font-size: 21px;
     margin: 0;
+    color: white;
+}
+
+.topbar nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.topbar nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.topbar nav a:hover {
+    text-decoration: underline;
+}
+
+#logout-form {
+    margin: 0;
 }
 
 .logout-link {
+    background: transparent;
+    border: none;
     color: white;
-    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0;
+}
+
+.logout-link:hover {
+    text-decoration: underline;
 }
 
 
@@ -155,15 +186,15 @@ body {
 
 .add-note textarea:focus {
     outline: none;
-    border-color: #5145cd;
-    box-shadow: 0 0 0 2px rgba(81, 69, 205, 0.12);
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
 }
 
 
 /* ADD NOTE BUTTON */
 
 .add-note button {
-    background: #5145cd;
+    background: #4f46e5;
     color: white;
     border: none;
     padding: 12px 22px;
@@ -174,7 +205,7 @@ body {
 }
 
 .add-note button:hover {
-    background: #4035b5;
+    background: #4338ca;
 }
 
 .add-note button:disabled {
@@ -200,6 +231,10 @@ body {
         padding: 15px;
     }
 
+    .topbar nav {
+        gap: 12px;
+    }
+
     .container {
         margin-top: 20px;
         padding: 0 12px;
@@ -215,3 +250,4 @@ body {
     }
 
 }
+
